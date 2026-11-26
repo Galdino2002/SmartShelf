@@ -50,7 +50,7 @@ O USB alimenta o ESP32. A comunicação com Supabase exige Wi-Fi e internet; USB
 
 ### Calibração
 
-`CALIBRATION_FACTOR = 413.7` é **provisório**, estimado a partir de uma medição anterior de aproximadamente 7 g nesta montagem. Valide com objetos de peso conhecido (por exemplo 100 g e 500 g). A estrutura mecânica, orientação da célula e conexões afetam a precisão. Ajuste `UNIT_WEIGHT_KG = 0.200` ao peso real de uma unidade do produto.
+`CALIBRATION_FACTOR = 437.33` é **provisório**. O firmware trabalha diretamente em gramas: `scale.get_units(5)` é enviado como `peso_g`, sem dividir por 1000. Valide com pesos conhecidos (por exemplo 100 g e 500 g) e ajuste o fator conforme a montagem. O peso unitário de cada bombom é configurado no campo `produtos.peso_unitario_g` do Supabase; a quantidade estimada é calculada pelo banco e pelo painel.
 
 ## 3. Supabase
 
