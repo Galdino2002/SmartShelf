@@ -22,12 +22,12 @@ declare
   v_tipo varchar;
   v_mensagem text;
 begin
-  select capacidade_kg
+  select capacidade_g
     into v_capacidade
     from public.prateleiras
     where id = new.prateleira_id;
 
-  if v_capacidade is not null and new.peso_kg > v_capacidade then
+  if v_capacidade is not null and new.peso_g > v_capacidade then
     if not exists (
       select 1 from public.alertas
       where prateleira_id = new.prateleira_id
@@ -51,7 +51,7 @@ begin
   end if;
 
   if new.produto_id is not null then
-    select peso_unitario_kg, estoque_minimo
+    select peso_unitario_g, estoque_minimo
       into v_peso_unitario, v_estoque_minimo
       from public.produtos
       where id = new.produto_id;
@@ -59,7 +59,7 @@ begin
     if v_peso_unitario is not null and v_peso_unitario > 0 then
       v_quantidade := coalesce(
         new.quantidade_estimada,
-        floor(new.peso_kg / v_peso_unitario)::integer
+        floor(new.peso_g / v_peso_unitario)::integer
       );
 
       if v_quantidade = 0 then
