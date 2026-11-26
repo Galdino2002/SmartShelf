@@ -33,9 +33,9 @@ const relativeTime = (value) => {
   return `${Math.floor(hours / 24)} d atrás`;
 };
 
-const MAX_SHELF_CAPACITY_KG = 3;
+const MAX_SHELF_CAPACITY_G = 5000;
 const getShelfCapacity = (shelf) =>
-  Math.min(Math.max(Number(shelf?.capacidade_kg || MAX_SHELF_CAPACITY_KG), 0.001), MAX_SHELF_CAPACITY_KG);
+  Math.min(Math.max(Number(shelf?.capacidade_g || MAX_SHELF_CAPACITY_G), 1), MAX_SHELF_CAPACITY_G);
 
 const clampPercent = (value) => Math.round(Math.max(0, Math.min(100, value)));
 
@@ -62,8 +62,8 @@ function build(shelves, products, readings, alerts) {
     const reading = latestByProduct.get(product.id);
     const shelf = shelves.find((item) => item.id === product.prateleira_id);
     const hasReading = Boolean(reading);
-    const weight = hasReading ? Number(reading.peso_kg ?? 0) : null;
-    const unitWeight = Number(product.peso_unitario_kg ?? 0);
+    const weight = hasReading ? Number(reading.peso_g ?? 0) : null;
+    const unitWeight = Number(product.peso_unitario_g ?? 0);
     const quantity =
       reading?.quantidade_estimada != null
         ? Number(reading.quantidade_estimada)
@@ -99,7 +99,7 @@ function build(shelves, products, readings, alerts) {
       (product) => product.shelfId === shelf.id,
     );
     const hasReading = Boolean(reading);
-    const weight = hasReading ? Number(reading.peso_kg ?? 0) : null;
+    const weight = hasReading ? Number(reading.peso_g ?? 0) : null;
     const capacity = getShelfCapacity(shelf);
     const level = hasReading ? clampPercent((weight / capacity) * 100) : null;
     const hasLowStock = shelfProducts.some((product) => product.lowStock);
@@ -155,11 +155,11 @@ function build(shelves, products, readings, alerts) {
     const shelf = shelfById.get(reading.prateleira_id);
     const product = productById.get(reading.produto_id);
     const capacity = getShelfCapacity(shelf);
-    const weight = Number(reading.peso_kg || 0);
+    const weight = Number(reading.peso_g || 0);
     const quantity =
       reading.quantidade_estimada ??
-      (Number(product?.peso_unitario_kg || 0) > 0
-        ? Math.floor(weight / Number(product.peso_unitario_kg))
+      (Number(product?.peso_unitario_g || 0) > 0
+        ? Math.floor(weight / Number(product.peso_unitario_g))
         : null);
     const lowStock =
       quantity != null && quantity <= Number(product?.estoque_minimo || 0);
@@ -196,7 +196,7 @@ function build(shelves, products, readings, alerts) {
         minute: "2-digit",
       }),
       value: clampPercent(
-        (Number(reading.peso_kg || 0) / getShelfCapacity(shelf)) * 100,
+        (Number(reading.peso_g || 0) / getShelfCapacity(shelf)) * 100,
       ),
     };
   });
