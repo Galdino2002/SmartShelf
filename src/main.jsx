@@ -63,8 +63,8 @@ const formatWeight = (value) =>
   value == null
     ? "—"
     : `${Number(value).toLocaleString("pt-BR", {
-        maximumFractionDigits: 3,
-      })} kg`;
+        maximumFractionDigits: 1,
+      })} g`;
 
 function PageHeader({ title, description, action }) {
   return (
@@ -525,7 +525,7 @@ function ShelfSummary({ shelves, loading }) {
                 Produto: <b>{shelf.primaryProduct || "—"}</b>
               </span>
               <span>
-                Capacidade: <b>{shelf.capacity} kg</b>
+                Capacidade: <b>{shelf.capacity.toLocaleString("pt-BR")} g</b>
               </span>
             </div>
             <div className="shelf-summary-info">
@@ -945,7 +945,7 @@ function ShelvesPage() {
             </div>
             <div>
               <span>Capacidade</span>
-              <strong>{selected.capacity} kg</strong>
+              <strong>{selected.capacity.toLocaleString("pt-BR")} g</strong>
             </div>
           </div>
         </Modal>
@@ -1400,7 +1400,7 @@ function SettingsPage() {
           </div>
           <div className="settings-row">
             <span>Capacidade padrão</span>
-            <strong>5 kg</strong>
+            <strong>5000 g</strong>
           </div>
         </section>
         <section className="panel settings-section">
