@@ -821,7 +821,7 @@ function ShelfCard({ shelf, onView }) {
           Quantidade <b>{shelf.level == null ? "—" : shelf.quantity}</b>
         </span>
         <span>
-          Capacidade <b>{shelf.capacity} kg</b>
+          Capacidade <b>{shelf.capacity.toLocaleString("pt-BR")} g</b>
         </span>
       </div>
       <div className="progress-row">
