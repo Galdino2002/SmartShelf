@@ -985,6 +985,7 @@ function ProductsPage() {
                   <th>Código</th>
                   <th>Prateleira</th>
                   <th>Peso atual</th>
+                  <th>Peso por unidade</th>
                   <th>Quantidade</th>
                   <th>Estoque mínimo</th>
                   <th>Status</th>
@@ -999,6 +1000,7 @@ function ProductsPage() {
                     <td>{product.code}</td>
                     <td>{product.shelf}</td>
                     <td>{formatWeight(product.weight)}</td>
+                    <td>{formatWeight(product.unitWeight)}</td>
                     <td>
                       {product.quantity == null
                         ? "—"
