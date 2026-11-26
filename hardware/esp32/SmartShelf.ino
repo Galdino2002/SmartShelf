@@ -7,7 +7,7 @@
  * 2) Preencha Wi-Fi e chave publishable em secrets.h.
  * 3) Nunca faça commit de secrets.h.
  *
- * Calibração provisória: 413.7 (get_units retorna gramas nesta montagem).
+ * Calibração provisória: 437.33 (get_units retorna gramas nesta montagem).
  * Valide com pesos conhecidos antes de confiar na quantidade calculada.
  * setInsecure() é somente para o protótipo da apresentação; não use em produção.
  */
@@ -36,8 +36,7 @@ const char* PRODUTO_ID = "8b4a1468-9c34-48d2-b85d-edd86965cfc7";
 
 constexpr int HX711_DT_PIN = 4;
 constexpr int HX711_SCK_PIN = 5;
-constexpr float CALIBRATION_FACTOR = 413.7f;
-constexpr float UNIT_WEIGHT_KG = 0.200f;
+constexpr float CALIBRATION_FACTOR = 437.33f;
 constexpr unsigned long SEND_INTERVAL_MS = 5000;
 constexpr unsigned long SENSOR_RETRY_MS = 3000;
 constexpr float ZERO_THRESHOLD_G = 0.5f;
@@ -122,7 +121,7 @@ void connectWiFi() {
   }
 }
 
-bool sendReading(float weightKg, int estimatedQuantity) {
+bool sendReading(float weightGrams) {
   if (WiFi.status() != WL_CONNECTED) {
     connectWiFi();
     if (WiFi.status() != WL_CONNECTED) {
@@ -149,8 +148,7 @@ bool sendReading(float weightKg, int estimatedQuantity) {
   String payload = "{";
   payload += "\"prateleira_id\":\"" + String(PRATELEIRA_ID) + "\",";
   payload += "\"produto_id\":\"" + String(PRODUTO_ID) + "\",";
-  payload += "\"peso_kg\":" + String(weightKg, 3) + ",";
-  payload += "\"quantidade_estimada\":" + String(estimatedQuantity);
+  payload += "\"peso_g\":" + String(weightGrams, 1);
   payload += "}";
 
   const int statusCode = http.POST(payload);
@@ -158,8 +156,7 @@ bool sendReading(float weightKg, int estimatedQuantity) {
   http.end();
 
   if (statusCode >= 200 && statusCode < 300) {
-    Serial.printf("OK SUPABASE | %.3f kg | quantidade estimada: %d\n",
-                  weightKg, estimatedQuantity);
+    Serial.printf("OK SUPABASE | %.1f g\n", weightGrams);
     return true;
   }
 
@@ -212,18 +209,12 @@ void loop() {
   if (fabsf(weightGrams) < ZERO_THRESHOLD_G) weightGrams = 0.0f;
   if (weightGrams < 0.0f) weightGrams = 0.0f;
 
-  const float weightKg = weightGrams / 1000.0f;
-  const int estimatedQuantity = UNIT_WEIGHT_KG > 0.0f
-      ? (int)floorf(weightKg / UNIT_WEIGHT_KG)
-      : 0;
-
-  Serial.printf("PESO: %.1f g (%.3f kg) | quantidade estimada: %d\n",
-                weightGrams, weightKg, estimatedQuantity);
+  Serial.printf("PESO: %.1f g\n", weightGrams);
 
   if (String(SUPABASE_PUBLISHABLE_KEY) == "PREENCHA_SUA_CHAVE_PUBLISHABLE") {
     Serial.println("Leitura local OK; envio ignorado até configurar secrets.h.");
     return;
   }
 
-  sendReading(weightKg, estimatedQuantity);
+  sendReading(weightGrams);
 }
