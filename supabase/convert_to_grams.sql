@@ -121,3 +121,23 @@ begin
   return new;
 end;
 $$;
+
+-- Optional low-storage mode: keep only the latest reading per shelf.
+-- This disables historical readings for charts/reports.
+create or replace function public.manter_apenas_ultima_leitura()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  delete from public.leituras
+  where prateleira_id = new.prateleira_id
+    and id <> new.id;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_manter_apenas_ultima_leitura on public.leituras;
+create trigger trg_manter_apenas_ultima_leitura
+after insert on public.leituras
+for each row execute function public.manter_apenas_ultima_leitura();
