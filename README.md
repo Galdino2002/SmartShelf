@@ -58,7 +58,7 @@ Projeto configurado: `jcobchoqoahrecsyshtk`. O firmware usa os UUIDs de protóti
 - Prateleira: `8a073a67-1778-422b-89d7-290b7892df05`
 - Produto: `8b4a1468-9c34-48d2-b85d-edd86965cfc7`
 
-As tabelas necessárias são `prateleiras`, `produtos`, `leituras`, `alertas` e `dispositivos`. A inserção de leitura deve passar pela política RLS `INSERT` de `leituras`; o trigger do protótipo pode criar alertas de estoque.
+As tabelas necessárias são `prateleiras`, `produtos`, `leituras`, `alertas` e `dispositivos`. Os campos de peso usam gramas: `prateleiras.capacidade_g`, `produtos.peso_unitario_g` e `leituras.peso_g`. O script `supabase/convert_to_grams.sql` registra a conversão do schema e preserva os registros históricos. A inserção de leitura deve passar pela política RLS `INSERT` de `leituras`; o trigger do protótipo pode criar alertas de estoque.
 
 **Segurança:** as políticas atuais são permissivas para demonstração anônima e não são adequadas para produção. O firmware usa validação TLS desabilitada (`setInsecure()`) apenas para protótipo em rede confiável. Para produção, valide certificados TLS e use autenticação de dispositivo/backend com privilégios mínimos.
 
